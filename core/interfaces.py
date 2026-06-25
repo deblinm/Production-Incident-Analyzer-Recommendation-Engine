@@ -14,3 +14,15 @@ class AbstractLLMClient(ABC) :
     @abstractmethod
     def generate_mitigation (self, active_incident: ActiveIncident, context: List[HistoricalIncident]):
         return RecommendedMitigation
+
+
+class AbstractIncidentRepository (ABC):
+    @abstractmethod
+    async def get_active_incidents (self) -> List[ActiveIncident]:
+        """Fetch all unresolved incidents from the cloud infrastructure layer."""
+        pass
+
+    @abstractmethod
+    async def get_historical_pool (self) -> List[HistoricalIncident]:
+        """Fetch historical cases to provide context for the intelligence engine."""
+        pass
