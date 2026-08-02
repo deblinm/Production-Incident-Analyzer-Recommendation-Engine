@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 
 from core.schemas import HistoricalIncident,ActiveIncident,IncidentSeverity,RecommendedMitigation
 from core.matcher import KeywordIncidentMatcher
-from core.llm import  MockLLMClient
+from core.llm import  OpenAILLMClient
 
 from infrastructure.database import AsyncSessionFactory, async_engine
 from infrastructure.models import ActiveIncidentTable, HistoricalIncidentTable, Base
@@ -59,7 +59,7 @@ async def analyze_incident(
         # 1. Initialize our engines and database assistant
         repo = PostgresIncidentRepository(session)
         matcher = KeywordIncidentMatcher()
-        llm_client = MockLLMClient()
+        llm_client = OpenAILLMClient()
 
         # 2. Fetch historical context pool from the Neon cloud database
         historical_pool = await repo.get_historical_pool()
@@ -71,7 +71,7 @@ async def analyze_incident(
         )
 
         # 4. Generate the final automated intelligence mitigation recommendation
-        recommendation = llm_client.generate_mitigation(
+        recommendation = await llm_client.generate_mitigation(
             active_incident=incident,
             context=matched_context
         )
