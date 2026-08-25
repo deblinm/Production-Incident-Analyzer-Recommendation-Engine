@@ -1,29 +1,26 @@
-import datetime
-from sqlalchemy import Column, Integer, Identity, String, TEXT, Enum, DateTime
-from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy import Column, Integer, Identity, String, TEXT, Enum, DateTime, func
+from pgvector.sqlalchemy import Vector
 from core.schemas import  IncidentSeverity
-
-class Base (DeclarativeBase):
-    pass
+from infrastructure.database import Base
 
 
-class ActiveIncidentTable (Base):
-    __tablename__ = "active_incidents"
+class TicketDetailsTable(Base):
+    __tablename__ = "ticket_details"
+    # Internal Database Primary Key
     id = Column(Integer, Identity(start=1, increment= 1), primary_key=True)
-    service_name = Column (String (500))
-    error_message = Column (TEXT)
-    severity = Column (Enum (IncidentSeverity))
-    timestamp = Column(DateTime(timezone=True), default=lambda: datetime.datetime.now(datetime.timezone.utc))
+    # ServiceNow Ticket ID
+    ticket_id = Column(String(50), unique=True, index=True, nullable=False)
 
-class HistoricalIncidentTable (Base):
-    __tablename__ = "historical_incidents"
-    id = Column(Integer, Identity(start=1, increment= 1),primary_key=True)
-    service_name = Column (String (500))
-    error_message = Column (TEXT )
-    severity = Column (Enum (IncidentSeverity))
-    timestamp = Column(DateTime(timezone=True), default=lambda: datetime.datetime.now(datetime.timezone.utc))
-    root_cause = Column (TEXT)
-    resolution_steps = Column (TEXT)
+    #More details about the ticket
+    application_name = Column(String(500), nullable=False)
+    severity = Column(Enum(IncidentSeverity), nullable=False)
+    summary = Column(String(3000), nullable=False)
+    description = Column(TEXT, nullable=False)
+    root_cause = Column(TEXT, nullable=False)
+    resolution_steps = Column(TEXT, nullable=False)
 
+    # Stores semantic vector representation (384 dimensions for all-MiniLM-L6-v2)
+    embedding = Column(Vector(384), nullable=True)
 
-
+    # PostgreSQL handles the default timestamp automatically
+    timestamp = Column(DateTime(timezone=True), server_default=func.now())

@@ -10,24 +10,41 @@ class IncidentSeverity(StrEnum):
     HIGH = "HIGH"
     CRITICAL = "CRITICAL"
 
+class IncidentBase(BaseModel):
+    ticket_id: str  # ServiceNow Ticket Number (e.g., "INC0012345 or SR123456")
+    application_name: str #application name here
+    severity: IncidentSeverity
+    summary: str  #short summary of what the incident or service request is about
+    description: str  ##detailed description of what the incident or service request is about
+    root_cause : Optional[str]  ##root cause of how the incident occurred. Can be skipped for service request.
+    resolution_steps: str  ## detailed steps on what action was performed
 
-class ActiveIncident (BaseModel):
-    id : Optional[int] = None
-    service_name : str
-    error_message : str
-    severity : IncidentSeverity
-    timestamp : datetime = Field(default_factory= lambda: datetime.now(timezone.utc))
+# Input schema: User passes ticket_id from ServiceNow along with details
+class IncidentCreate(IncidentBase):
+    pass
+
+# 2. Used when querying vector search for an active breaking incident
+class IncidentSearchQuery(BaseModel):
+    application_name: str
+    summary: str
+    description: str
+    severity: Optional[IncidentSeverity] = IncidentSeverity.MEDIUM
 
 
-class HistoricalIncident (ActiveIncident):
-    root_cause : str
-    resolution_steps : str
+# Output schema: Includes internal database metadata (DB primary key + timestamp)
+class HistoricalIncident(IncidentBase):
+    id: int
+    created_at: datetime
 
-class RecommendedMitigation (BaseModel):
+
+class ActiveIncident(IncidentBase):
+    pass
+
+class RecommendedMitigation(BaseModel):
     predicted_root_cause: str
-    action_items : List[str]
-    confidence_score : float
-    risk_level : str
+    action_items: List[str]
+    confidence_score: float
+    risk_level: str
 
 
 

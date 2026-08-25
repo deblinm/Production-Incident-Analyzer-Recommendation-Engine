@@ -1,28 +1,22 @@
-from abc import  abstractmethod,ABC
+from abc import ABC, abstractmethod
 from typing import List
+from core.schemas import IncidentCreate, HistoricalIncident, RecommendedMitigation, IncidentSearchQuery
 
-from core.schemas import ActiveIncident,HistoricalIncident,RecommendedMitigation
 
-
-class AbstractIncidentMatcher (ABC):
+class AbstractIncidentRepository(ABC):
     @abstractmethod
-    def find_similar_incidents (self, active_incident: ActiveIncident,history: List[HistoricalIncident]):
-        return List[HistoricalIncident]
-
-
-class AbstractLLMClient(ABC) :
-    @abstractmethod
-    def generate_mitigation (self, active_incident: ActiveIncident, context: List[HistoricalIncident]):
-        return RecommendedMitigation
-
-
-class AbstractIncidentRepository (ABC):
-    @abstractmethod
-    async def get_active_incidents (self) -> List[ActiveIncident]:
-        """Fetch all unresolved incidents from the cloud infrastructure layer."""
+    async def create_incident(self, payload: IncidentCreate, embedding: List[float]) -> HistoricalIncident:
+        """Saves a new incident ticket and its embedding vector into the database."""
         pass
 
     @abstractmethod
-    async def get_historical_pool (self) -> List[HistoricalIncident]:
-        """Fetch historical cases to provide context for the intelligence engine."""
+    async def find_similar_incidents(self, query_embedding: List[float], limit: int = 3) -> List[HistoricalIncident]:
+        """Performs vector similarity search in PostgreSQL to return top matching past tickets."""
+        pass
+
+
+class AbstractLLMClient(ABC):
+    @abstractmethod
+    async def generate_mitigation(self, active_summary: str, active_description: str, past_tickets: List[HistoricalIncident]) -> str:
+        """Generates resolution advice based on active issue and matched historical context."""
         pass
