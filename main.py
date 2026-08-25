@@ -1,9 +1,6 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
-from api.routes import router as incident_router
-from loguru import logger
 from infrastructure.database import init_db
-from infrastructure.models import TicketDetailsTable
 from api.routes import router as incident_router
 
 @asynccontextmanager
